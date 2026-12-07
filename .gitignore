@@ -1,0 +1,28 @@
+# Terraform / OpenTofu state & local provider cache
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+terraform.tfvars
+*.auto.tfvars
+
+# Generated triage reports & teardown receipts (keep sample outputs out of git unless sanitized)
+out/
+dist/
+build/
+*.egg-info/
+
+# Local secrets & environment files
+.env
+.env.*
+*.pem
+*.key
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,64 @@
+name: Unit Tests, Offline Dry-Run & Terraform/OpenTofu Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Run offline fixture dry-run CLI
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m ephemeral_sec_triage \
+            --gitleaks fixtures/gitleaks-sample.json \
+            --semgrep fixtures/semgrep-sample.json \
+            --trivy fixtures/trivy-sample.json \
+            --output-dir out-ci
+          test -f out-ci/remediation-diffs.md
+          test -f out-ci/executive-summary.md
+          test -f out-ci/teardown-receipt.json
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.2"
+
+      - name: Validate Terraform configuration
+        working-directory: terraform
+        run: |
+          terraform fmt -check
+          terraform init -backend=false
+          terraform validate
+
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: "1.8.0"
+
+      - name: Validate OpenTofu compatibility
+        working-directory: terraform
+        run: |
+          rm -rf .terraform .terraform.lock.hcl
+          tofu init -backend=false
+          tofu validate

@@ -1,0 +1,30 @@
+[
+  {
+    "Description": "Generic API Key detected in demo webhook client",
+    "StartLine": 14,
+    "EndLine": 14,
+    "StartColumn": 1,
+    "EndColumn": 48,
+    "Match": "API_KEY = \"EXAMPLE_FAKE_API_KEY_NOT_REAL_9999\"",
+    "Secret": "EXAMPLE_FAKE_API_KEY_NOT_REAL_9999",
+    "File": "app/webhook_client.py",
+    "Commit": "0000000000000000000000000000000000000000",
+    "Entropy": 4.21,
+    "RuleID": "generic-api-key",
+    "Tags": ["secret", "synthetic-fixture"]
+  },
+  {
+    "Description": "Generic API Key detected in demo webhook client",
+    "StartLine": 14,
+    "EndLine": 14,
+    "StartColumn": 1,
+    "EndColumn": 48,
+    "Match": "API_KEY = \"EXAMPLE_FAKE_API_KEY_NOT_REAL_9999\"",
+    "Secret": "EXAMPLE_FAKE_API_KEY_NOT_REAL_9999",
+    "File": "app/webhook_client.py",
+    "Commit": "0000000000000000000000000000000000000000",
+    "Entropy": 4.21,
+    "RuleID": "generic-api-key",
+    "Tags": ["secret", "synthetic-fixture-duplicate"]
+  }
+]

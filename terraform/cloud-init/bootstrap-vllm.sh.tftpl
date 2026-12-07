@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ==============================================================================
+# Ephemeral GPU Triage Bootstrap — Hard Dead-Man's-Switch FIRST
+# ==============================================================================
+# Arm the OS-level shutdown timer BEFORE pulling containers or model weights.
+# Paired with EC2 instance_initiated_shutdown_behavior = "terminate" and
+# root_block_device.delete_on_termination = true, this guarantees self-destruction
+# even if the operator's laptop disconnects or the container pull hangs.
+
+TTL_MINUTES="${ttl_minutes}"
+VLLM_IMAGE="${vllm_image}"
+VLLM_MODEL="${vllm_model}"
+
+echo "[dead-man-switch] Arming hard shutdown in +$${TTL_MINUTES} minutes..."
+/sbin/shutdown -h +"$${TTL_MINUTES}" "Ephemeral GPU triage dead-man's-switch triggered after $${TTL_MINUTES}m"
+
+# Backup systemd watchdog in case shutdown timer is cleared
+cat <<EOF >/etc/systemd/system/ephemeral-deadman.service
+[Unit]
+Description=Backup dead-man poweroff for ephemeral GPU triage
+
+[Service]
+Type=oneshot
+ExecStart=/sbin/poweroff
+EOF
+
+cat <<EOF >/etc/systemd/system/ephemeral-deadman.timer
+[Unit]
+Description=Backup dead-man timer ($${TTL_MINUTES}m)
+
+[Timer]
+OnBootSec=$${TTL_MINUTES}min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
+EOF
+
+systemctl daemon-reload
+systemctl enable --now ephemeral-deadman.timer
+
+echo "[vllm] Starting containerized vLLM bound strictly to 127.0.0.1:8000..."
+docker run -d \
+  --name vllm-triage \
+  --gpus all \
+  --restart no \
+  -p 127.0.0.1:8000:8000 \
+  "$${VLLM_IMAGE}" \
+  --model "$${VLLM_MODEL}" \
+  --host 0.0.0.0 \
+  --port 8000 \
+  --max-model-len 8192 \
+  --gpu-memory-utilization 0.90
+
+echo "[vllm] Container started; dead-man's-switch active."

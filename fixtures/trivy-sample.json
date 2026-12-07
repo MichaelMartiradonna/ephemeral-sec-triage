@@ -1,0 +1,60 @@
+{
+  "SchemaVersion": 2,
+  "Results": [
+    {
+      "Target": "Dockerfile",
+      "Class": "config",
+      "Type": "dockerfile",
+      "Misconfigurations": [
+        {
+          "ID": "DS002",
+          "AVDID": "AVD-DS-0002",
+          "Title": "Image user should not be 'root'",
+          "Description": "Running containers with 'root' user can lead to a container escape situation.",
+          "Message": "Specify at least 1 USER command in Dockerfile with non-root user as argument.",
+          "Resolution": "Add 'USER <non root user name>' line to the Dockerfile",
+          "Severity": "HIGH",
+          "CauseMetadata": {
+            "StartLine": 12,
+            "EndLine": 12
+          }
+        }
+      ]
+    },
+    {
+      "Target": "infra/security_group.tf",
+      "Class": "config",
+      "Type": "terraform",
+      "Misconfigurations": [
+        {
+          "ID": "AVD-AWS-0107",
+          "AVDID": "AVD-AWS-0107",
+          "Title": "An ingress security group rule allows traffic from /0.",
+          "Description": "Opening up ports to the public internet is generally to be avoided.",
+          "Message": "Security group rule allows ingress from public internet (0.0.0.0/0) on port 22.",
+          "Resolution": "Set a more restrictive CIDR range or use AWS SSM Session Manager.",
+          "Severity": "HIGH",
+          "CauseMetadata": {
+            "StartLine": 18,
+            "EndLine": 23
+          }
+        }
+      ]
+    },
+    {
+      "Target": "requirements.txt",
+      "Class": "lang-pkgs",
+      "Type": "pip",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2024-35195",
+          "PkgName": "requests",
+          "InstalledVersion": "2.31.0",
+          "FixedVersion": "2.32.2",
+          "Severity": "MEDIUM",
+          "Title": "Requests Session object does not verify requests after making first request with verify=False"
+        }
+      ]
+    }
+  ]
+}

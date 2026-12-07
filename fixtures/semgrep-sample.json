@@ -1,0 +1,34 @@
+{
+  "version": "1.95.0",
+  "results": [
+    {
+      "check_id": "python.lang.security.audit.subprocess-shell-true",
+      "path": "app/import_runner.py",
+      "start": { "line": 42, "col": 5 },
+      "end": { "line": 42, "col": 58 },
+      "extra": {
+        "severity": "ERROR",
+        "message": "Found subprocess call with shell=True, which can enable command injection if user input reaches the command string.",
+        "lines": "subprocess.run(f\"cat {user_file}\", shell=True, check=True)",
+        "metadata": {
+          "cwe": ["CWE-78: Improper Neutralization of Special Elements used in an OS Command"],
+          "owasp": ["A03:2021 - Injection"]
+        }
+      }
+    },
+    {
+      "check_id": "dockerfile.security.missing-user",
+      "path": "Dockerfile",
+      "start": { "line": 12, "col": 1 },
+      "end": { "line": 12, "col": 30 },
+      "extra": {
+        "severity": "WARNING",
+        "message": "Container runs as root because no non-root USER instruction is set.",
+        "lines": "CMD [\"python\", \"-m\", \"app.server\"]",
+        "metadata": {
+          "cwe": ["CWE-250: Execution with Unnecessary Privileges"]
+        }
+      }
+    }
+  ]
+}
