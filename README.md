@@ -81,6 +81,7 @@ python -m ephemeral_sec_triage `
 Full redacted verification and teardown record in [docs/teardown-proof.md](docs/teardown-proof.md):
 
 - **Provisioned (`us-east-1`, Terraform `v1.17.2`):** `5 resources added` (`g5.xlarge`, `NVIDIA A10G` 24 GB VRAM, `19,433 / 23,028 MiB` VRAM loaded with `Qwen/Qwen2.5-Coder-7B-Instruct-AWQ` inside `vllm/vllm-openai:v0.6.6.post1` bound strictly to `127.0.0.1:8000`).
+  ![Redacted AWS EC2 console showing ephemeral g5.xlarge instance Running with 3/3 checks passed in us-east-1b](docs/screenshots/01-ec2-g5-xlarge-live.png)
 - **Dead-man's-switch verified armed on host:** `/run/systemd/shutdown/scheduled` confirmed `MODE=poweroff` (`30m`) alongside backup `ephemeral-deadman.timer` (`18min left`).
 - **Live `vLLM` triage (17 seconds over localhost tunnel):** Triaged `7 raw -> 6 unique -> 5 clusters` (`5/5` answered by `vllm`, zero raw secrets sent to model). Archived outputs: [executive-summary.md](docs/live-run-outputs/executive-summary.md) · [remediation-diffs.md](docs/live-run-outputs/remediation-diffs.md).
 - **Immediate teardown (~12 min active GPU time, ~\$0.20 est.):** `terraform destroy -auto-approve` → **`Destroy complete! Resources: 5 destroyed.`** (`terraform state list` empty, temporary EC2 key pair deleted, `describe-instances` = `[]`).

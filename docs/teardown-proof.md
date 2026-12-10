@@ -11,6 +11,8 @@ All 12-digit AWS account IDs, operator IPv4 addresses, and instance public IPs a
   - `aws_security_group.gpu_triage` (strictly scoped `/32` operator SSH tunnel + VPC DNS port `53` + HTTPS `443` egress; zero public `vLLM` ports)
   - `aws_instance.gpu_triage` (`g5.xlarge`, `instance_initiated_shutdown_behavior = "terminate"`, encrypted 100 GB GP3 root volume with `delete_on_termination = true`)
 
+![Redacted AWS EC2 console showing ephemeral g5.xlarge instance Running with 3/3 checks passed in us-east-1b](screenshots/01-ec2-g5-xlarge-live.png)
+
 ## 2. Hard 30-Minute Dead-Man's-Switch & Localhost-Only GPU Container Proof
 
 Verified live on the provisioned `g5.xlarge` host prior to triage:
