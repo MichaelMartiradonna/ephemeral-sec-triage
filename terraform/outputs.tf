@@ -3,6 +3,11 @@ output "instance_id" {
   value       = aws_instance.gpu_triage.id
 }
 
+output "public_ip" {
+  description = "Public IPv4 address for scoped operator SSH tunneling (when allowed_ssh_cidr is set)."
+  value       = aws_instance.gpu_triage.public_ip
+}
+
 output "instance_type" {
   description = "Provisioned single-GPU EC2 instance type."
   value       = aws_instance.gpu_triage.instance_type

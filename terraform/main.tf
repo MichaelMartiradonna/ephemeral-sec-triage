@@ -35,6 +35,22 @@ resource "aws_security_group" "gpu_triage" {
   }
 
   egress {
+    description = "DNS (UDP) to VPC resolver"
+    from_port   = 53
+    to_port     = 53
+    protocol    = "udp"
+    cidr_blocks = [data.aws_vpc.default.cidr_block]
+  }
+
+  egress {
+    description = "DNS (TCP) to VPC resolver"
+    from_port   = 53
+    to_port     = 53
+    protocol    = "tcp"
+    cidr_blocks = [data.aws_vpc.default.cidr_block]
+  }
+
+  egress {
     description = "HTTPS egress for container image and Hugging Face model weights"
     from_port   = 443
     to_port     = 443

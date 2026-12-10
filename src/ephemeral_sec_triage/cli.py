@@ -46,6 +46,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Open-weight coding/security model served by vLLM",
     )
     parser.add_argument(
+        "--vllm-endpoint",
+        default=None,
+        help="Optional existing OpenAI-compatible vLLM endpoint (e.g. http://127.0.0.1:8000/v1 over an SSM/SSH tunnel)",
+    )
+    parser.add_argument(
         "--confirm-spend",
         action="store_true",
         help="Required explicit flag to permit live cloud GPU provisioning",
@@ -73,11 +78,13 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     def _workload(node):
+        endpoint = args.vllm_endpoint or node.vllm_endpoint
+        is_dry_run = (cfg.provider == "mock") and (args.vllm_endpoint is None)
         recs = triage_clusters(
             clusters=clusters,
-            vllm_endpoint=node.vllm_endpoint,
+            vllm_endpoint=endpoint,
             model=cfg.vllm_model,
-            dry_run=(cfg.provider == "mock"),
+            dry_run=is_dry_run,
         )
         return write_triage_outputs(
             output_dir=args.output_dir,
@@ -86,7 +93,7 @@ def main(argv: list[str] | None = None) -> int:
             clusters=clusters,
             recommendations=recs,
             run_metadata={
-                "mode": "offline-dry-run" if cfg.provider == "mock" else f"live-{cfg.provider}",
+                "mode": "offline-dry-run" if is_dry_run else (f"live-tunnel-{cfg.instance_type}" if args.vllm_endpoint else f"live-{cfg.provider}"),
                 "node_id": node.node_id,
                 "ttl_minutes": cfg.ttl_minutes,
                 "vllm_model": cfg.vllm_model,
