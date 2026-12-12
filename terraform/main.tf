@@ -50,6 +50,8 @@ resource "aws_security_group" "gpu_triage" {
     cidr_blocks = [data.aws_vpc.default.cidr_block]
   }
 
+  # Ephemeral node pulls vLLM container image & Hugging Face weights over TCP 443 only; all non-443/53 egress is blocked.
+  # trivy:ignore:AVD-AWS-0104
   egress {
     description = "HTTPS egress for container image and Hugging Face model weights"
     from_port   = 443
@@ -91,6 +93,10 @@ resource "aws_iam_instance_profile" "gpu_triage" {
   role        = aws_iam_role.gpu_triage.name
 }
 
+# Ephemeral single-node stack runs in default VPC without a $32/mo NAT Gateway (0 public vLLM ports; /32-only SSH).
+# trivy:ignore:AVD-AWS-0009
+# trivy:ignore:AVD-AWS-0164
+# nosemgrep: terraform.aws.security.aws-ec2-has-public-ip.aws-ec2-has-public-ip
 resource "aws_instance" "gpu_triage" {
   ami                         = data.aws_ami.deep_learning_gpu.id
   instance_type               = var.instance_type
@@ -108,6 +114,8 @@ resource "aws_instance" "gpu_triage" {
     http_put_response_hop_limit = 1
   }
 
+  # Encrypted with default AWS-managed EBS key ($0); a KMS CMK adds $1/mo + a 7-day deletion window.
+  # trivy:ignore:AVD-AWS-0131
   root_block_device {
     volume_type           = "gp3"
     volume_size           = var.root_volume_gb

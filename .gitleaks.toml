@@ -1,0 +1,10 @@
+title = "ephemeral-sec-triage Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic sample scanner JSON fixtures used in offline unit tests"
+paths = [
+  '''^fixtures/gitleaks-sample\.json$''',
+]

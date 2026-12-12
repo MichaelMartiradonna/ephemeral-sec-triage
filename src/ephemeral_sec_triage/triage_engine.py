@@ -115,6 +115,8 @@ def _call_vllm_chat_completions(
     timeout_seconds: float = 30.0,
 ) -> dict[str, Any]:
     url = endpoint.rstrip("/") + "/chat/completions"
+    if not url.startswith(("https://", "http://127.0.0.1:", "http://localhost:")):
+        raise ValueError(f"Refusing unsafe vLLM endpoint scheme/host: {endpoint!r}")
     user_payload = {
         "cluster_id": cluster.cluster_id,
         "severity": cluster.severity,
@@ -152,6 +154,7 @@ def _call_vllm_chat_completions(
         headers={"Content-Type": "application/json"},
         method="POST",
     )
+    # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected  # enforced https:// or loopback http:// above
     with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
         raw = json.loads(resp.read().decode("utf-8"))
 

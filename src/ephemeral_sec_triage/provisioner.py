@@ -193,12 +193,16 @@ class RunPodProvider(BaseProvider):
         if not api_key:
             raise EnvironmentError("RUNPOD_API_KEY environment variable is required for RunPod.")
         payload = json.dumps({"query": query}).encode("utf-8")
+        url = f"{self.API_URL}?api_key={api_key}"
+        if not url.startswith("https://"):
+            raise ValueError("RunPod GraphQL endpoint must use https://")
         req = urllib.request.Request(
-            f"{self.API_URL}?api_key={api_key}",
+            url,
             data=payload,
             headers={"Content-Type": "application/json"},
             method="POST",
         )
+        # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected  # enforced https:// above
         with urllib.request.urlopen(req, timeout=30) as resp:
             return json.loads(resp.read().decode("utf-8"))
 
